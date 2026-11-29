@@ -1,3 +1,14 @@
-print("Hello from inside Docker!")
-print("Welcome to Docker Lab.")
-print("Docker container is running successfully.")
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return """
+    <h1>Hello from Kubernetes!</h1>
+    <p>Welcome to Docker and Kubernetes Lab.</p>
+    <p>Python application is running successfully.</p>
+    """
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
