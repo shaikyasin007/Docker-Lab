@@ -1,0 +1,48 @@
+name: CI/CD Security Checks
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-checks:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Security_Checks_in_CICD_Pipelines
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Check JavaScript Syntax
+        run: node --check app.js
+
+      - name: Run Security Audit
+        run: npm audit --audit-level=high
+
+      - name: Test Application
+        run: |
+          node app.js &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          sleep 5
+          curl --fail http://localhost:3000
